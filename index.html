@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>To Favour Nyiko Shivambo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="night-sky" id="sky" aria-hidden="true"></div>
+  <div class="hearts-field" id="heartsField" aria-hidden="true"></div>
+
+  <section class="gate" id="gate">
+    <p class="gate-kicker">a small letter for</p>
+    <p class="gate-name">Favour Nyiko Shivambo</p>
+
+    <button class="envelope" id="envelope" aria-label="Open the letter and start the music">
+      <span class="envelope-shadow"></span>
+      <span class="envelope-back"></span>
+      <span class="envelope-flap"></span>
+      <span class="seal">
+        <span class="seal-face">FN</span>
+      </span>
+      <span class="envelope-front"></span>
+    </button>
+
+    <p class="gate-hint">tap the seal to open it</p>
+  </section>
+
+  <main class="letter" id="letter">
+    <div class="letter-card">
+      <p class="eyebrow">read slowly</p>
+      <h1 class="letter-title">To Favour Nyiko Shivambo</h1>
+
+      <div class="letter-body">
+        <p>I don't know if there's a right way to say this, so I'll just say it plainly. I miss you. Not in the small, passing way &mdash; the kind that sits quietly with me, in songs that suddenly mean more than they used to, in ordinary moments that aren't ordinary anymore because you're not in them.</p>
+        <p>Some people leave a mark and call it a memory. You left a light, and it's still on.</p>
+        <p>Wherever you are tonight, I hope it's soft, and warm, and easy. And I hope some small part of this reaches you &mdash; carried on this song, on these little hearts, on everything I didn't say enough when I had the chance.</p>
+      </div>
+
+      <p class="signature">&mdash; always, however far</p>
+    </div>
+  </main>
+
+  <audio id="bgMusic" loop preload="auto">
+    <source src="song.mp3" type="audio/mpeg">
+  </audio>
+
+  <button class="sound-toggle" id="soundToggle" aria-label="Mute or unmute the music" hidden>
+    <span class="sound-icon" id="soundIcon">&#9834;</span>
+  </button>
+
+  <script>
+    const sky = document.getElementById('sky');
+    const heartsField = document.getElementById('heartsField');
+    const gate = document.getElementById('gate');
+    const envelope = document.getElementById('envelope');
+    const letter = document.getElementById('letter');
+    const audio = document.getElementById('bgMusic');
+    const soundToggle = document.getElementById('soundToggle');
+    const soundIcon = document.getElementById('soundIcon');
+
+    function makeStars(count) {
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement('span');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + 'vw';
+        star.style.top = Math.random() * 70 + 'vh';
+        const size = 1 + Math.random() * 2;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.animationDuration = (3 + Math.random() * 5) + 's';
+        star.style.animationDelay = (Math.random() * 5) + 's';
+        frag.appendChild(star);
+      }
+      sky.appendChild(frag);
+    }
+    makeStars(90);
+
+    const whispers = ['I miss you', 'always', 'come home soon', 'I miss you', 'softly', 'I miss you', 'still thinking of you'];
+    let heartsRunning = false;
+
+    function spawnHeart() {
+      const el = document.createElement('span');
+      const useGlyph = Math.random() < 0.4;
+      el.className = 'floating-word' + (useGlyph ? ' is-glyph' : '');
+      el.innerHTML = useGlyph ? '&#10084;' : whispers[Math.floor(Math.random() * whispers.length)];
+      const left = Math.random() * 100;
+      el.style.left = left + 'vw';
+      const duration = 9 + Math.random() * 7;
+      el.style.animationDuration = duration + 's';
+      const size = useGlyph ? (0.9 + Math.random() * 1.1) : (0.85 + Math.random() * 0.55);
+      el.style.fontSize = size + 'rem';
+      el.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+      el.style.setProperty('--rot', (Math.random() * 16 - 8) + 'deg');
+      el.style.opacity = (0.25 + Math.random() * 0.45).toFixed(2);
+      heartsField.appendChild(el);
+      setTimeout(() => el.remove(), duration * 1000 + 200);
+    }
+
+    function startHearts() {
+      if (heartsRunning) return;
+      heartsRunning = true;
+      spawnHeart();
+      setInterval(() => { if (heartsRunning) spawnHeart(); }, 650);
+    }
+
+    function openLetter() {
+      envelope.classList.add('is-open');
+      audio.play().catch(() => {});
+      soundToggle.hidden = false;
+
+      setTimeout(() => {
+        gate.classList.add('is-leaving');
+      }, 900);
+
+      setTimeout(() => {
+        gate.remove();
+        letter.classList.add('is-visible');
+        startHearts();
+      }, 1500);
+    }
+
+    envelope.addEventListener('click', openLetter, { once: true });
+
+    soundToggle.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      soundIcon.innerHTML = audio.muted ? '&#9835;&#8202;&#215;' : '&#9834;';
+      soundToggle.classList.toggle('is-muted', audio.muted);
+    });
+  </script>
+</body>
+</html>
